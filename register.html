@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ลงทะเบียนรับรายงานขยะรายเดือน</title>
+<link rel="manifest" href="manifest.webmanifest">
+<script src="config.js?v=20261212-015905"></script>
+<script src="gas-bridge.js?v=20261212-015905"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --p:#0F766E; --bg:#F1F5F9; --card:#fff; --text:#0F172A; --muted:#64748B; --border:#CBD5E1; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0F172A; --card:#1E293B; --text:#F1F5F9; --muted:#94A3B8; --border:#334155; } }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Sarabun,Tahoma,sans-serif; }
+  .wrap { max-width:520px; margin:0 auto; padding:24px 16px 48px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px; box-shadow:0 4px 14px rgba(0,0,0,.08); }
+  h1 { font-size:22px; margin:0 0 4px; color:var(--p); } .sub { color:var(--muted); margin:0 0 18px; font-size:14px; }
+  label { display:block; font-weight:600; margin:14px 0 6px; font-size:15px; }
+  input[type=text], input[type=email], select { width:100%; box-sizing:border-box; padding:12px; font-size:16px; border:1px solid var(--border); border-radius:10px; background:var(--card); color:var(--text); font-family:inherit; }
+  input:focus, select:focus { outline:2px solid var(--p); }
+  .hint { color:var(--muted); font-size:12.5px; margin-top:4px; }
+  #deptSearch { margin-bottom:8px; }
+  .consent { display:flex; gap:10px; align-items:flex-start; margin-top:16px; font-size:14px; }
+  button { width:100%; margin-top:20px; padding:14px; font-size:17px; font-weight:700; border:none; border-radius:12px; background:var(--p); color:#fff; cursor:pointer; font-family:inherit; }
+  button:disabled { opacity:.6; }
+  .msg { margin-top:14px; padding:12px; border-radius:10px; font-size:15px; display:none; }
+  .ok { background:#DCFCE7; color:#166534; } .err { background:#FEE2E2; color:#991B1B; }
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+  <h1>🗑️ ลงทะเบียนรับรายงานขยะรายเดือน</h1>
+  <p class="sub">ระบบจะส่งสรุปปริมาณขยะของหน่วยงานคุณ พร้อมการวิเคราะห์เพิ่มขึ้น/ลดลง ทางอีเมล ทุกวันที่ 10 ของเดือน</p>
+  <form id="f" autocomplete="on">
+    <label for="staffId">รหัสเจ้าหน้าที่ (ตัวเลข 7 หลัก)</label>
+    <input type="text" id="staffId" inputmode="numeric" maxlength="7" pattern="\d{7}" placeholder="เช่น 1234567" required>
+    <label for="name">ชื่อ - นามสกุล</label>
+    <input type="text" id="name" maxlength="100" placeholder="ชื่อ นามสกุล" required>
+    <label for="email">E-mail</label>
+    <input type="email" id="email" maxlength="120" placeholder="name@example.com" required>
+    <div class="hint">เราจะส่งอีเมลยืนยันไปให้ ต้องกดยืนยันก่อนจึงจะได้รับรายงาน</div>
+    <label for="deptSearch">หน่วยงาน</label>
+    <input type="text" id="deptSearch" placeholder="🔎 พิมพ์ค้นหา เช่น บริหารงานทั่วไป, 22A, ไตเทียม" autocomplete="off">
+    <select id="dept" required size="1"><option value="">กำลังโหลดรายชื่อ…</option></select>
+    <div class="hint" id="deptHint"></div>
+    <label class="consent"><input type="checkbox" id="consent"> <span>ยินยอมให้ใช้รหัสเจ้าหน้าที่ ชื่อ และอีเมล เพื่อการส่งรายงานขยะของหน่วยงานเท่านั้น และยกเลิกได้ทุกเมื่อจากลิงก์ท้ายอีเมล</span></label>
+    <button type="submit" id="btn">ลงทะเบียน</button>
+    <div id="msg" class="msg"></div>
+  </form>
+</div></div>
+<script>
+  var sel = document.getElementById('dept'), msg = document.getElementById('msg');
+  function show(t, ok) { msg.style.display = 'block'; msg.className = 'msg ' + (ok ? 'ok' : 'err'); msg.textContent = t; }
+  var ALL = [], search = document.getElementById('deptSearch'), hint = document.getElementById('deptHint');
+  // ค้นหาแบบไม่สนช่องว่าง/ตัวพิมพ์ และไม่ต้องพิมพ์คำนำหน้า เช่น "ฝ่าย" "หอผู้ป่วย"
+  function norm(t) { return String(t || '').toLowerCase().replace(/\s+/g, '').replace(/คลินิค/g, 'คลินิก'); }
+  function renderDepts() {
+    var q = norm(search.value), keep = sel.value;
+    var list = q ? ALL.filter(function (d) { return norm(d).indexOf(q) !== -1; }) : ALL;
+    sel.innerHTML = '<option value="">' + (q ? (list.length ? '— พบ ' + list.length + ' หน่วยงาน เลือกจากรายการ —' : '— ไม่พบหน่วยงานที่ค้นหา —') : '— เลือกหน่วยงาน —') + '</option>' + list.map(function (d) {
+      var o = document.createElement('option'); o.value = d; o.textContent = d; return o.outerHTML;
+    }).join('');
+    if (list.indexOf(keep) !== -1) sel.value = keep;
+    else if (q && list.length === 1) sel.value = list[0];
+    hint.textContent = q ? (list.length ? 'แสดง ' + list.length + ' จาก ' + ALL.length + ' หน่วยงาน' : 'ไม่พบ ลองพิมพ์คำสั้นลง เช่น "บริหาร" หรือแจ้งผู้ดูแลระบบ') : 'ทั้งหมด ' + ALL.length + ' หน่วยงาน';
+  }
+  search.addEventListener('input', renderDepts);
+  google.script.run.withSuccessHandler(function (r) {
+    ALL = (r.depts || []).slice().sort(function (a, b) { return a.localeCompare(b, 'th'); });
+    renderDepts();
+  }).withFailureHandler(function () { sel.innerHTML = '<option value="">โหลดรายชื่อไม่สำเร็จ</option>'; }).ntfRegisterInfo();
+  document.getElementById('staffId').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 7); });
+  document.getElementById('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = document.getElementById('btn'); btn.disabled = true; msg.style.display = 'none';
+    google.script.run.withSuccessHandler(function () {
+      btn.disabled = false;
+      show('✅ ส่งอีเมลยืนยันแล้ว กรุณาเปิดอีเมลและกดปุ่ม "ยืนยันอีเมล" (ตรวจโฟลเดอร์สแปมด้วย)', true);
+      document.getElementById('f').reset(); renderDepts();
+    }).withFailureHandler(function (er) { btn.disabled = false; show('❌ ' + (er && er.message ? er.message : 'ลงทะเบียนไม่สำเร็จ'), false); })
+      .ntfSubmitRegistration({ staffId: document.getElementById('staffId').value, name: document.getElementById('name').value,
+        email: document.getElementById('email').value, dept: sel.value, consent: document.getElementById('consent').checked });
+  });
+</script>
+</body>
+</html>

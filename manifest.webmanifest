@@ -1,0 +1,19 @@
+{
+  "name": "ระบบข้อมูลบริหารจัดการขยะ โรงพยาบาลสมเด็จพระบรมราชเทวี ณ ศรีราชา",
+  "short_name": "ขยะ รพ.",
+  "description": "บันทึกและติดตามปริมาณขยะ รีไซเคิล และรายงานผู้บริหาร",
+  "lang": "th",
+  "start_url": "app.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF9FC",
+  "theme_color": "#6D28D9",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "บันทึกรายพื้นที่", "url": "app.html?go=entry-area", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "รายงานผู้บริหาร", "url": "app.html?go=execreport", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <title>เข้าสู่ระบบ — ระบบข้อมูลบริหารจัดการขยะ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script src="config.js?v=20261212-015905"></script>  <script src="gas-bridge.js?v=20261212-015905"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="gate-standalone">
+<!-- การ์ดเข้าสู่ระบบสำหรับหน้าแรกบน GitHub (?view=gate) — ใช้ด่านเดียวกับตัวระบบ (GateCard) -->
+<script>window.__GATE_STANDALONE = true; window.__IS_EMBED = false;</script>
+<!-- ===== ด่านเข้าดูระบบ: รหัสเจ้าหน้าที่ 7 หลัก + ชื่อ-นามสกุล (จำไว้ 12 ชั่วโมงต่อเครื่อง) · ผู้ได้รับสิทธิ์เข้าสู่ระบบด้วยบัญชีผู้ใช้ได้ทันที
+     ใช้ 2 แบบ: (1) ในตัวระบบ (Index) = หน้าเต็มจอบังข้อมูล  (2) ?view=gate (Gate.html) = การ์ดเข้าสู่ระบบที่วางข้างเนื้อหาหน้าแรกบน GitHub ===== -->
+<style>
+  #staff-gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;overflow:auto;font-family:'Sarabun',sans-serif;
+    background:radial-gradient(1100px 560px at 85% -10%,rgba(196,181,253,.45),transparent 60%),radial-gradient(900px 520px at -10% 110%,rgba(124,58,237,.55),transparent 60%),linear-gradient(135deg,#2E1065,#5B21B6 55%,#7C3AED)}
+  #staff-gate[hidden]{display:none}
+  #staff-gate .sg-mark{position:fixed;inset:auto 0 4% 0;text-align:center;font-family:'Mitr',sans-serif;font-weight:700;font-size:clamp(3rem,12vw,10rem);line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.14);pointer-events:none;white-space:nowrap;overflow:hidden}
+  #staff-gate .sg-card{position:relative;box-sizing:border-box;width:100%;max-width:440px;background:#fff;color:#1E1B4B;border-radius:24px;padding:30px 28px 24px;box-shadow:0 30px 80px rgba(30,10,70,.45);animation:sgIn .6s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes sgIn{from{opacity:0;transform:translateY(18px) scale(.97)}}
+  #staff-gate .sg-logo{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,#6D28D9,#A78BFA);color:#fff;margin-bottom:12px;box-shadow:0 10px 24px rgba(109,40,217,.35)}
+  #staff-gate h1{font-family:'Mitr',sans-serif;font-weight:600;font-size:1.45rem;margin:0}
+  #staff-gate p{margin:6px 0 0;color:#4B5563;font-size:.95rem;line-height:1.6}
+  #staff-gate label{display:block;margin:14px 0 6px;font-weight:600;font-size:.95rem}
+  #staff-gate input{width:100%;box-sizing:border-box;height:48px;border:2px solid #DDD6FE;border-radius:12px;font:500 1.05rem 'Sarabun',sans-serif;padding:0 14px;color:#1E1B4B;background:#fff;outline:none;transition:border-color .2s,box-shadow .2s}
+  #staff-gate input#sg-code{height:56px;font:600 1.55rem 'Mitr',sans-serif;letter-spacing:.35em;text-align:center}
+  #staff-gate input:focus{border-color:#7C3AED;box-shadow:0 0 0 4px rgba(124,58,237,.15)}
+  #staff-gate .sg-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #staff-gate .sg-row label{margin-top:12px}
+  #staff-gate .sg-btn{width:100%;height:52px;margin-top:18px;border:0;border-radius:14px;background:#6D28D9;color:#fff;font:600 1.05rem 'Sarabun',sans-serif;cursor:pointer;transition:background .2s,transform .2s}
+  #staff-gate .sg-btn:hover{background:#5B21B6;transform:translateY(-1px)}
+  #staff-gate .sg-btn:disabled{opacity:.6;cursor:wait;transform:none}
+  #staff-gate .sg-msg{min-height:1.4em;margin-top:10px;font-size:.9rem;color:#B91C1C;text-align:center}
+  #staff-gate .sg-note{margin-top:4px;font-size:.8rem;color:#6B7280;text-align:center}
+  #staff-gate .sg-switch{display:block;width:100%;margin-top:14px;padding:10px;border:1px dashed #C4B5FD;border-radius:12px;background:#F5F3FF;color:#5B21B6;font:600 .92rem 'Sarabun',sans-serif;cursor:pointer}
+  #staff-gate .sg-switch:hover{background:#EDE9FE}
+  #staff-gate .sg-link{display:block;margin:12px auto 0;border:0;background:none;color:#6D28D9;font:600 .9rem 'Sarabun',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  #staff-gate .sg-who{margin-top:16px;padding:14px 16px;border-radius:14px;background:#F5F3FF;border:1px solid #DDD6FE;color:#1E1B4B}
+  #staff-gate .sg-who b{font-family:'Mitr',sans-serif;font-weight:500;font-size:1.1rem}
+  #staff-gate form,#staff-gate .sg-pane{margin:12px 0 0;padding:0;border:0;background:none;box-shadow:none;max-width:none}
+  #staff-gate [data-pane][hidden]{display:none}
+  @media(max-width:420px){#staff-gate .sg-row{grid-template-columns:1fr}#staff-gate .sg-card{padding:24px 18px 20px}}
+  body.gate-locked{overflow:hidden}
+  /* แบบการ์ดบนหน้าแรก GitHub (?view=gate): ไม่เต็มจอ ไม่มีพื้นหลัง */
+  html:has(body.gate-standalone){overflow:hidden}
+  body.gate-standalone{margin:0;background:#fff;overflow:hidden}
+  body.gate-standalone #staff-gate{position:static;display:block;padding:0;overflow:visible;background:none}
+  body.gate-standalone #staff-gate .sg-mark{display:none}
+  body.gate-standalone #staff-gate .sg-card{max-width:none;box-shadow:none;border-radius:0;animation:none;padding:26px 26px 22px}
+  body.gate-standalone #staff-gate .sg-logo{width:48px;height:48px;font-size:24px;border-radius:14px}
+  body.gate-standalone #staff-gate h1{font-size:1.3rem}
+</style>
+<div id="staff-gate" role="dialog" aria-modal="true" aria-labelledby="sg-title" hidden>
+  <div class="sg-mark" aria-hidden="true">Green Somdej</div>
+  <div class="sg-card">
+    <div class="sg-logo" aria-hidden="true">♻️</div>
+    <h1 id="sg-title">เข้าสู่ระบบข้อมูลบริหารจัดการขยะ</h1>
+    <p>โรงพยาบาลสมเด็จพระบรมราชเทวี ณ ศรีราชา<br>สำหรับเจ้าหน้าที่โรงพยาบาล</p>
+
+    <form id="sg-form" data-pane="staff" novalidate>
+      <label for="sg-code">รหัสเจ้าหน้าที่ 7 หลัก</label>
+      <input id="sg-code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="•••••••" required>
+      <div class="sg-row">
+        <div><label for="sg-first">ชื่อ</label><input id="sg-first" autocomplete="given-name" maxlength="60" placeholder="ชื่อ" required></div>
+        <div><label for="sg-last">นามสกุล</label><input id="sg-last" autocomplete="family-name" maxlength="60" placeholder="นามสกุล" required></div>
+      </div>
+      <button type="submit" class="sg-btn" id="sg-btn">เข้าดูข้อมูล</button>
+      <div class="sg-msg" id="sg-msg" role="alert"></div>
+      <div class="sg-note">ระบบบันทึกเวลา รหัส และชื่อผู้เข้าใช้งาน · เครื่องนี้จำไว้ 12 ชั่วโมง</div>
+      <button type="button" class="sg-switch" data-sg-switch="user">🔑 ผู้ได้รับสิทธิ์จากผู้ดูแลระบบ (ผู้บันทึก/ผู้ดูแล) — เข้าสู่ระบบด้วยบัญชีผู้ใช้</button>
+    </form>
+
+    <form id="sg-uform" data-pane="user" novalidate hidden>
+      <label for="sg-user">Username</label>
+      <input id="sg-user" autocomplete="username" maxlength="60" placeholder="Username">
+      <label for="sg-pin">รหัสผ่าน (7 หลัก)</label>
+      <input id="sg-pin" type="password" inputmode="numeric" maxlength="7" autocomplete="current-password" placeholder="รหัส 7 หลัก">
+      <button type="submit" class="sg-btn" id="sg-ubtn">เข้าสู่ระบบ</button>
+      <div class="sg-msg" id="sg-umsg" role="alert"></div>
+      <button type="button" class="sg-switch" data-sg-switch="staff">👤 เข้าดูข้อมูลด้วยรหัสเจ้าหน้าที่ 7 หลัก</button>
+    </form>
+
+    <!-- เฉพาะการ์ดบนหน้าแรก: เครื่องนี้กรอกรหัสไว้แล้ว -->
+    <div class="sg-pane" data-pane="welcome" hidden>
+      <div class="sg-who">เข้าดูในชื่อ<br><b id="sg-who-name"></b></div>
+      <button type="button" class="sg-btn" id="sg-open">เข้าดูข้อมูล →</button>
+      <button type="button" class="sg-switch" data-sg-switch="user">🔑 ผู้ได้รับสิทธิ์จากผู้ดูแลระบบ — เข้าสู่ระบบด้วยบัญชีผู้ใช้</button>
+      <button type="button" class="sg-link" id="sg-notme">ไม่ใช่คุณ? กรอกรหัสใหม่</button>
+    </div>
+  </div>
+</div>
+<script>
+  (function () {
+    var KEY = 'wasteStaffGate', HOURS = 12;
+    var STANDALONE = window.__GATE_STANDALONE === true;   // การ์ดบนหน้าแรก GitHub
+    var gate = document.getElementById('staff-gate');
+    function saved() { try { var v = JSON.parse(localStorage.getItem(KEY) || 'null'); return v && v.exp > Date.now() ? v : null; } catch (e) { return null; } }
+    function unlock() { if (STANDALONE) return; gate.hidden = true; document.body.classList.remove('gate-locked'); }
+    function toTop(msg) { try { window.top.postMessage(msg, '*'); } catch (e) { /* ไม่เป็นไร */ } }
+    window.staffGateUnlock = unlock;           // เรียกจาก Script เมื่อเข้าสู่ระบบด้วยบัญชีผู้ใช้สำเร็จ
+    window.staffGateInfo = saved;              // ใช้แสดงชื่อผู้เข้าดู
+    if (window.__IS_EMBED === true) return;    // หน้าฝังรายงาน (โปสเตอร์) ไม่ต้องผ่านด่าน
+
+    var $ = function (id) { return document.getElementById(id); };
+    function show(pane, noFocus) {
+      if (pane === 'staff' && STANDALONE && saved()) pane = 'welcome';
+      if (pane === 'welcome') $('sg-who-name').textContent = (saved() || {}).name || '';
+      gate.querySelectorAll('[data-pane]').forEach(function (f) { f.hidden = f.dataset.pane !== pane; });
+      if (!noFocus) setTimeout(function () { var el = pane === 'user' ? $('sg-user') : pane === 'staff' ? $('sg-code') : $('sg-open'); if (el) el.focus(); }, 30);
+      postHeight();
+    }
+    function lock(pane) {
+      if (!STANDALONE && saved() && pane !== 'user') return;
+      gate.hidden = false;
+      if (!STANDALONE) document.body.classList.add('gate-locked');
+      show(pane || 'staff', STANDALONE);
+    }
+    window.staffGateLock = lock;               // เรียกเมื่อออกจากระบบ: ถ้ายังไม่เคยกรอกรหัสเจ้าหน้าที่ ให้กลับมาที่ด่าน
+    function postHeight() { if (STANDALONE) toTop({ type: 'waste:gate-height', h: Math.ceil(gate.getBoundingClientRect().height) + 2 }); }
+
+    gate.querySelectorAll('[data-sg-switch]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        // ในตัวระบบ: กลับไปดูข้อมูลอย่างเดียว ถ้าเครื่องนี้กรอกรหัสไว้แล้วก็เข้าได้เลย
+        if (!STANDALONE && b.dataset.sgSwitch === 'staff' && saved()) { unlock(); return; }
+        // การ์ดบนหน้าแรก: ผู้ได้รับสิทธิ์ไปกรอก Username/รหัสผ่านในตัวระบบครั้งเดียว (ไม่ต้องกรอกซ้ำ 2 ที่)
+        if (STANDALONE && b.dataset.sgSwitch === 'user') { toTop({ type: 'waste:gate', action: 'login' }); return; }
+        show(b.dataset.sgSwitch);
+      });
+    });
+    $('sg-code').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 7); $('sg-msg').textContent = ''; });
+    $('sg-pin').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 7); $('sg-umsg').textContent = ''; });
+    $('sg-open').addEventListener('click', function () { toTop({ type: 'waste:gate', action: 'open' }); });
+    $('sg-notme').addEventListener('click', function () { try { localStorage.removeItem(KEY); } catch (e) { /* ไม่เป็นไร */ } show('staff'); });
+
+    $('sg-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var code = $('sg-code').value.trim(), first = $('sg-first').value.trim(), last = $('sg-last').value.trim(), msg = $('sg-msg'), btn = $('sg-btn');
+      if (!/^\d{7}$/.test(code)) { msg.textContent = 'กรุณากรอกรหัสเจ้าหน้าที่ตัวเลข 7 หลัก'; $('sg-code').focus(); return; }
+      if (!first) { msg.textContent = 'กรุณากรอกชื่อ'; $('sg-first').focus(); return; }
+      if (!last) { msg.textContent = 'กรุณากรอกนามสกุล'; $('sg-last').focus(); return; }
+      btn.disabled = true; btn.textContent = 'กำลังตรวจสอบ…';
+      google.script.run.withSuccessHandler(function () {
+        try { localStorage.setItem(KEY, JSON.stringify({ code: code, name: first + ' ' + last, exp: Date.now() + HOURS * 3600000 })); } catch (e) { /* ไม่เป็นไร */ }
+        btn.disabled = false; btn.textContent = 'เข้าดูข้อมูล';
+        if (STANDALONE) { show('welcome', true); toTop({ type: 'waste:gate', action: 'open' }); }
+        else unlock();
+      }).withFailureHandler(function (e) {
+        btn.disabled = false; btn.textContent = 'เข้าดูข้อมูล';
+        msg.textContent = (e && e.message) || 'เข้าดูไม่สำเร็จ ลองใหม่อีกครั้ง';
+      }).logStaffAccess(code, first, last, STANDALONE ? 'github' : 'web');
+    });
+
+    // ผู้ได้รับสิทธิ์: ใช้ระบบเข้าสู่ระบบเดิมของหน้าเว็บ (ช่อง Username/รหัส ที่เมนูด้านซ้าย)
+    $('sg-uform').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var u = $('sg-user').value.trim(), p = $('sg-pin').value.trim(), msg = $('sg-umsg'), btn = $('sg-ubtn');
+      if (!u || !p) { msg.textContent = 'กรุณากรอก Username และรหัสผ่าน'; return; }
+      if (STANDALONE) {
+        // การ์ดบนหน้าแรกไม่มีตัวระบบ: ส่งให้หน้าแรกเปิดระบบแล้วเข้าสู่ระบบต่อในนั้น (ไม่ส่งรหัสผ่านออกนอกหน้านี้)
+        toTop({ type: 'waste:gate', action: 'login', user: u });
+        $('sg-pin').value = ''; msg.textContent = '';
+        return;
+      }
+      var err = $('loginError');
+      if (!err || !$('btnLogin')) { msg.textContent = 'หน้าเว็บยังโหลดไม่เสร็จ ลองใหม่อีกครั้ง'; return; }
+      btn.disabled = true; btn.textContent = 'กำลังเข้าสู่ระบบ…'; err.textContent = '';
+      $('loginUsername').value = u; $('loginPin').value = p;
+      $('btnLogin').click();
+      var t0 = Date.now(), timer = setInterval(function () {
+        if (gate.hidden) { clearInterval(timer); btn.disabled = false; btn.textContent = 'เข้าสู่ระบบ'; return; } // สำเร็จ (Script เรียก staffGateUnlock)
+        if (err.textContent || Date.now() - t0 > 20000) {
+          clearInterval(timer); btn.disabled = false; btn.textContent = 'เข้าสู่ระบบ';
+          msg.textContent = (err.textContent || 'ไม่ได้รับการตอบกลับ ลองใหม่อีกครั้ง').replace(/^✖\s*/, '');
+        }
+      }, 200);
+    });
+
+    if (STANDALONE) {
+      if (window.ResizeObserver) new ResizeObserver(postHeight).observe(gate);
+      window.addEventListener('load', postHeight);
+      lock('staff');
+    } else {
+      var want = window.__GATE_LOGIN || '';   // เปิดจากหน้าแรกด้วย ?login=ชื่อผู้ใช้ → ขึ้นช่องบัญชีผู้ใช้ทันที
+      if (want) { $('sg-user').value = want === '1' ? '' : want; lock('user'); setTimeout(function () { (want === '1' ? $('sg-user') : $('sg-pin')).focus(); }, 60); }
+      else lock();
+    }
+  })();
+</script>
+
+</body>
+</html>
