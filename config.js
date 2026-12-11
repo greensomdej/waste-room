@@ -6,6 +6,6 @@
  *          ช่วงทดสอบ = ลิงก์ของ "สำเนาชีต" · ใช้จริง = ลิงก์ของชีตจริง
  * ===================================================================== */
 window.APP_CONFIG = {
-  apiUrl: 'https://script.google.com/macros/s/AKfycbyzWo6wUVGXjKzPgykhnAQoKUF13rl07Zrfwm5wUOGu3H0TqK4_-ngiKbBmogX-fo-p/exec',
+  apiUrl: 'ใส่ลิงก์ /exec ของ Apps Script ที่นี่',
   appPage: 'app.html'
 };

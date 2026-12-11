@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
   <link rel="manifest" href="manifest.webmanifest">
-  <script src="config.js?v=20261212-015905"></script>  <script>
+  <script src="config.js?v=20261212-033112"></script>  <script>
 /* app-boot.js — ฝังไว้ใน <head> ของ app.html ตอน build (ทำหน้าที่แทน doGet ของ Apps Script)
  * อ่านพารามิเตอร์ในลิงก์แบบเดียวกับระบบเดิม: ?view=poster|manual|gate · ?page=register · ?go=... · ?login=... · ?confirm= / ?unsub=
  */
@@ -1516,6 +1516,9 @@ input.area-grid-amount.ag-over-ok{background:#FEF3C7 !important;border-color:#F5
 #area-grid-table input.area-grid-amount.ag-err{background:#FEE2E2;color:#B91C1C;box-shadow:inset 0 0 0 2px #DC2626}
 #area-grid-table input.area-grid-amount.ag-pend{background:#FFEDD5;color:#9A3412;outline:1px dashed #F97316;outline-offset:-2px}
 #area-grid-table input.area-grid-amount.ag-lock{background:#E2E8F0;color:#475569;cursor:not-allowed}
+/* บันทึกแล้ว = ล็อกกันพิมพ์ทับ (แตะเพื่อ แก้ไข / ลบค่า) · กำลังแก้ = กรอบน้ำเงิน */
+#area-grid-table input.area-grid-amount.ag-guard{cursor:pointer;caret-color:transparent;font-weight:700}
+#area-grid-table input.area-grid-amount.ag-editing{box-shadow:inset 0 0 0 2px #2563EB;background:#fff}
 #area-grid-table tr.area-sec-row.ag-sec-hit td{background:#C4B5FD !important;transition:background .4s}
 .ag-bld-note{margin:4px 0 8px;color:#92400E}
 .ag-bld-note[hidden]{display:none}
@@ -2105,7 +2108,7 @@ body.embed-mode .sp-fs{display:none}
 </style>
 
   <script src="https://www.gstatic.com/charts/loader.js"></script>
-  <script src="gas-bridge.js?v=20261212-015905"></script>
+  <script src="gas-bridge.js?v=20261212-033112"></script>
 </head>
 <body>
 <!-- ===== ด่านเข้าดูระบบ: รหัสเจ้าหน้าที่ 7 หลัก + ชื่อ-นามสกุล (จำไว้ 12 ชั่วโมงต่อเครื่อง) · ผู้ได้รับสิทธิ์เข้าสู่ระบบด้วยบัญชีผู้ใช้ได้ทันที ===== -->
@@ -6696,6 +6699,11 @@ body.embed-mode .sp-fs{display:none}
     if (!m || !m.f || !AG.status || AG.status.canEditOld) return false;
     return agNow() - m.f > (AG.status.lockHours || 24) * 3600 * 1000;
   }
+  /** ช่องที่บันทึกแล้ว "ล็อกกันพิมพ์ทับ/บันทึกซ้ำ" — ต้องแตะช่องแล้วกด ✏️ แก้ไข (AG.edit[key]) หรือ 🗑 ลบ ก่อน */
+  function agGuarded(inp, c) {
+    const st = c ? c.state : '';
+    return (st === 'saved' || st === 'pending') && inp.value !== '' && !(AG.edit && AG.edit[inp.dataset.key]);
+  }
   function agSetCellClass(inp, c) {
     const st = c ? c.state : '';
     inp.classList.toggle('ag-saved', st === 'saved' && c.saved > 0);
@@ -6704,13 +6712,16 @@ body.embed-mode .sp-fs{display:none}
     inp.classList.toggle('ag-err', st === 'err');
     inp.classList.toggle('ag-pend', st === 'pending');
     inp.classList.toggle('ag-lock', st === 'locked');
-    inp.readOnly = !AG.status || st === 'locked';
+    const guard = !!AG.status && agGuarded(inp, c);
+    inp.classList.toggle('ag-guard', guard);
+    inp.classList.toggle('ag-editing', !!(AG.edit && AG.edit[inp.dataset.key]) && !guard);
+    inp.readOnly = !AG.status || st === 'locked' || guard;
   }
   /** ใส่ค่าจากสถานะที่โหลดมาลงในตาราง */
   function agApplyStatus() {
     const st = AG.status;
     document.getElementById('area-grid-table').classList.toggle('ag-loading', !st);
-    AG.cell = {};
+    AG.cell = {}; AG.edit = {};
     agGridInputs().forEach(function (inp) {
       const key = agKeyOf(inp), r = inp.dataset.round, dk = inp.dataset.dept + '||' + inp.dataset.type;
       if (!st) { inp.value = ''; inp.dataset.orig = ''; agSetCellClass(inp, null); return; }
@@ -6970,7 +6981,7 @@ body.embed-mode .sp-fs{display:none}
           if (s.approved !== undefined) c.approved = s.approved;
           const ns = s.pending ? 'pending' : s.amount > 0 ? 'saved' : 'none';   // pending = บันทึกแล้ว รอผู้มีสิทธิ์ยืนยัน
           if (inp.value !== sent[s.key]) { c.base = ns; c.state = 'dirty'; AG.again = true; }   // พิมพ์ต่อระหว่างบันทึก
-          else { c.state = c.base = ns; inp.dataset.orig = inp.value; agOkFlash(inp); }
+          else { c.state = c.base = ns; inp.dataset.orig = inp.value; agOkFlash(inp); if (document.activeElement !== inp && AG.edit) delete AG.edit[s.key]; }   // บันทึกแล้ว → ล็อกช่องอีกครั้ง (ถ้ายังพิมพ์อยู่ ล็อกเมื่อออกจากช่อง)
           c.msg = '';
           agSetCellClass(inp, c);
         });
@@ -7168,7 +7179,7 @@ body.embed-mode .sp-fs{display:none}
   /* ---------- แถบจัดการช่อง: แตะช่องใดก็ได้ → เห็นสถานะ + ปุ่ม แก้ไข / ล้างช่องนี้ / คืนค่าที่บันทึกไว้
    *            คลิกขวา (คอมพิวเตอร์) หรือกดค้าง (มือถือ) ที่ช่อง → เมนูเดียวกัน
    *            แตะช่อง "รวม" → เห็นข้อมูลเดิมที่ไม่ระบุรอบ พร้อมปุ่มย้ายเข้ารอบ / ลบ ---------- */
-  const AG_HINT = '👆 <b>แตะช่องใดก็ได้</b> เพื่อดูสถานะ แก้ไข หรือล้างค่า (คลิกขวา / กดค้างก็ได้) · แก้ได้ภายใน 24 ชม. หลังบันทึกครั้งแรก';
+  const AG_HINT = '👆 ช่องที่<b>บันทึกแล้วล็อกไว้</b> กันพิมพ์ทับ — <b>แตะช่อง</b> แล้วเลือก <b>✏️ แก้ไข</b> หรือ <b>🗑 ลบค่า</b> · แก้/ลบได้ภายใน 24 ชม. หลังบันทึกครั้งแรก';
   function agTargetInfo(t) {   // t = ช่องกรอก (input) หรือช่องรวม (td.ag-tot)
     if (!t || !t.classList) return null;
     if (t.classList.contains('ag-tot')) { const p = t.dataset.dk.split('||'); return { inp: null, el: t, dk: t.dataset.dk, dept: p[0], type: p[1] }; }
@@ -7193,7 +7204,7 @@ body.embed-mode .sp-fs{display:none}
       if (c.state === 'locked') b.push('<button type="button" class="ag-act" disabled>🔒 บันทึกเกิน ' + hrs + ' ชม. แล้ว แก้ไขไม่ได้ (ติดต่อผู้ดูแลระบบ)</button>');
       else {
         b.push('<button type="button" class="ag-act" data-act="edit">✏️ ' + (has ? 'แก้ไขตัวเลข' : 'กรอกช่องนี้') + '</button>');
-        if (has) b.push('<button type="button" class="ag-act ag-act-del" data-act="clear">🗑 ล้างช่องนี้</button>');
+        if (has) b.push('<button type="button" class="ag-act ag-act-del" data-act="clear">🗑 ลบค่าช่องนี้</button>');
         if (c.state === 'dirty' || c.state === 'err') b.push('<button type="button" class="ag-act" data-act="revert">↩ คืนค่าที่บันทึกไว้' + (c.saved > 0 ? ' (' + agFmt(c.saved) + ')' : '') + '</button>');
       }
     }
@@ -7251,7 +7262,13 @@ body.embed-mode .sp-fs{display:none}
   function agDoAction(act, t, round) {
     const info = AG.status ? agTargetInfo(t) : null;
     if (!info) return;
-    if (act === 'edit' && info.inp) { info.inp.focus(); info.inp.select(); return; }
+    if (act === 'edit' && info.inp) {
+      if (!agDateGuard()) return;
+      AG.edit[info.key] = true;   // ปลดล็อกช่องนี้ชั่วคราว (ล็อกอีกครั้งเมื่อบันทึกแล้วและออกจากช่อง)
+      agSetCellClass(info.inp, AG.cell[info.key]);
+      info.inp.focus(); info.inp.select(); agShowCell(info.inp);
+      return;
+    }
     if (act === 'revert' && info.inp) {
       info.inp.value = info.inp.dataset.orig || '';
       agMarkDirty(info.inp); agRenderLimitWarn(); agRenderTabs(); agRenderBanner(); agShowCell(info.inp);
@@ -7273,11 +7290,11 @@ body.embed-mode .sp-fs{display:none}
     if (!agDateGuard()) return;
     const cur = inp.value !== '' ? agNum(inp.value) : c.saved || 0;
     const askApproval = agApproval() && c.approved > 0;
-    if (!skipConfirm && !confirm('ล้างค่า ' + agFmt(cur) + ' กก. ของ\n' + agInfoLabel(info) + '\n' + agDateText(AG.prevDate, true) + ' ?' +
+    if (!skipConfirm && !confirm('ลบค่า ' + agFmt(cur) + ' กก. ของ\n' + agInfoLabel(info) + '\n' + agDateText(AG.prevDate, true) + ' ?' +
       (askApproval ? '\n\n(บัญชีนี้ต้องผ่านการยืนยัน: จะส่งเป็นคำขอลบ รอผู้มีสิทธิ์ยืนยัน)' : ''))) return;
     inp.value = '';
     agMarkDirty(inp); agRenderLimitWarn(); agRenderTabs(); agRenderBanner(); agShowCell(inp);
-    agFlush(function (ok) { if (ok) agSay('🗑 ล้างค่าแล้ว: ' + agInfoLabel(info) + (askApproval ? ' (ส่งคำขอลบ รอยืนยัน)' : '')); if (onDone) onDone(ok); });
+    agFlush(function (ok) { if (ok) agSay('🗑 ลบค่าแล้ว: ' + agInfoLabel(info) + (askApproval ? ' (ส่งคำขอลบ รอยืนยัน)' : '')); if (onDone) onDone(ok); });
   }
   /** ข้อมูลเดิมที่ไม่ระบุรอบ: ย้ายเข้ารอบ (ยอดทั้งวันไม่เปลี่ยน) / ลบ */
   function agLegacyDo(info, act, round) {
@@ -7352,6 +7369,32 @@ body.embed-mode .sp-fs{display:none}
     agLp = setTimeout(function () { agLp = null; agOpenCtx(t, p.clientX, p.clientY); if (navigator.vibrate) navigator.vibrate(15); }, 550);
   }, { passive: true });
   ['touchend', 'touchmove', 'touchcancel'].forEach(function (ev) { agTable.addEventListener(ev, function () { clearTimeout(agLp); }, { passive: true }); });
+  // แตะ/คลิกช่องที่บันทึกแล้ว (ล็อกอยู่) → เมนู แก้ไข / ลบค่า ขึ้นใต้ช่องนั้นเลย
+  function agOpenGuardMenu(t) {
+    const r = t.getBoundingClientRect();
+    agOpenCtx(t, r.left, r.bottom + 4);
+  }
+  agTable.addEventListener('click', function (e) {
+    const t = e.target.closest('.area-grid-amount');
+    if (t && t.classList.contains('ag-guard')) agOpenGuardMenu(t);
+  });
+  agTable.addEventListener('keydown', function (e) {   // พิมพ์ทับช่องที่ล็อก → เปิดเมนูแทน
+    const t = e.target;
+    if (!t.classList || !t.classList.contains('ag-guard') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete') {
+      e.preventDefault();
+      agOpenGuardMenu(t);
+      agSay('🔒 ช่องนี้บันทึกแล้ว — เลือก ✏️ แก้ไข หรือ 🗑 ลบค่า');
+    }
+  });
+  agTable.addEventListener('focusout', function (e) {   // ออกจากช่องที่ปลดล็อกไว้ และไม่มีค่าค้างบันทึก → ล็อกอีกครั้ง
+    const inp = e.target, k = inp.dataset && inp.dataset.key;
+    if (!k || !AG.edit || !AG.edit[k]) return;
+    const c = AG.cell[k];
+    if (c && (c.state === 'dirty' || c.state === 'saving' || c.state === 'err')) return;
+    delete AG.edit[k];
+    agSetCellClass(inp, c);
+  });
   agCtx.addEventListener('mousedown', function (e) { e.preventDefault(); });
   agCtx.addEventListener('click', function (e) {
     const b = e.target.closest('[data-act]');

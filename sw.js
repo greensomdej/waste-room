@@ -3,7 +3,7 @@
  * - คำขอข้อมูลไปยัง Apps Script (POST) ไม่ผ่านแคชนี้ (gas-bridge.js จัดการเอง)
  * BUILD_ID ถูกแทนที่ตอน build → รุ่นใหม่ล้างแคชเก่าอัตโนมัติ
  */
-var BUILD_ID = '20261212-015905';
+var BUILD_ID = '20261212-033112';
 var CACHE = 'waste-app-' + BUILD_ID;
 var CORE = ['./', 'index.html', 'app.html', 'gate.html', 'register.html', 'config.js', 'gas-bridge.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 var CDN = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|www\.gstatic\.com)\//;
